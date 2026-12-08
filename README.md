@@ -18,10 +18,11 @@ It shows the fest's events and sends people to MakeMyPass to register. All text,
 
 | In the left menu | What it is |
 | --- | --- |
-| **Website settings (which fest is live)** | One switch: the fest the public sees on the website. |
-| **Fests** | One entry per year (COREX 2026, COREX 2027, …). Each fest keeps its own events and details. |
-| → **Fest details** | Homepage text, dates, countdown, music night, footer contacts, FAQ, Instagram, link preview image. |
-| → **Events (drag to reorder)** | The events of that fest. The order here is the order on the website. |
+| **COREX 2026 (live on website)** | The fest the public sees now. The name changes with the live fest. |
+| → **Events (drag to reorder)** | Its events. The order here is the order on the website. Each row shows category, first date/time and fee. |
+| → **Homepage, music night, contacts & FAQ** | Homepage text, dates, countdown, music night, footer contacts, FAQ, Instagram, link preview image. |
+| **Other fests** | Next year's fest while you prepare it, and past years. Same two items inside each one. |
+| **Change which fest is live** | The switch for what the public sees (you can also use **Make this the live fest**, below). |
 
 ### Publishing
 
@@ -32,7 +33,7 @@ It shows the fest's events and sends people to MakeMyPass to register. All text,
 ### Common tasks
 
 **Add an event**
-Fests → *your fest* → Events → **Add event**. Fill the fields (the red ones are required), then **Publish**.
+Open the fest → **Events** → **+** (Add event) at the top of the list. Fill the fields (the red ones are required), then **Publish**.
 The **URL name** becomes the page address (`/events/valorant`). Click **Generate** next to it.
 
 **Reorder events**
@@ -48,20 +49,30 @@ Open the event. The tabs at the top (Main, Date/time/venue, Fee & registration, 
 Turn off **Needs registration on MakeMyPass**. Events with the category **Experience Zone** are also shown in the Experience Zone section of the homepage.
 
 **Edit homepage text, music night, footer contacts, FAQ**
-Fests → *your fest* → **Fest details**.
+Open the fest → **Homepage, music night, contacts & FAQ**.
+
+### The fest buttons
+
+Open a fest's **Homepage, music night, contacts & FAQ** page and click the arrow next to **Publish**:
+
+| Button | What it does |
+| --- | --- |
+| **Make this the live fest** | Shows this fest on the public website (asks first). Shows "This fest is live" on the live one. |
+| **Preview on website** / **Open website** | Opens the fest's preview page, or the real website for the live fest. |
+| **Copy as new fest (with all events)** | Starts next year's fest from this one. |
 
 ### Starting next year's fest (keep last year safe)
 
 Every fest is saved separately, so last year's fest stays exactly as it was.
 
-1. Open **Fests → COREX 2026 → Fest details**.
+1. Open the live fest → **Homepage, music night, contacts & FAQ**.
 2. Click the arrow next to **Publish** → **Copy as new fest (with all events)** → confirm.
-3. A new fest called "COREX 2026 (copy)" opens. Rename it (for example **COREX 2027**), click **Generate** on the URL name, update the details, and **Publish**.
+3. A new fest called "COREX 2026 (copy)" opens. It is listed under **Other fests**. Rename it (for example **COREX 2027**), click **Generate** on the URL name, update the details, and **Publish**.
 4. Edit, add or delete its events. Nothing changes on the public website yet.
-5. **Preview it**: open `https://www.bvmtechfest.com/fest/<url-name>` (for example `/fest/corex-2027`). A yellow "Preview" badge shows it is not live. Google does not index preview pages.
-6. When it is ready: **Website settings** → **Fest shown on the website** → pick the new fest → **Publish**. The website switches within seconds.
+5. **Preview it**: click the arrow next to **Publish** → **Preview on website**. A yellow "Preview" badge shows it is not live. Google does not index preview pages.
+6. When it is ready: arrow next to **Publish** → **Make this the live fest** → confirm. The website switches within seconds, and the menu moves it to the top.
 
-To go back to an older fest, pick it again in Website settings. Old fests stay viewable at `/fest/<url-name>`.
+To go back to an older fest, open it under **Other fests** and click **Make this the live fest**. Old fests stay viewable at `/fest/<url-name>`.
 
 ### Giving someone access
 
@@ -89,7 +100,7 @@ When content is published, a **Sanity webhook** calls `POST /api/revalidate`. Th
 | --- | --- |
 | `src/sanity/schemaTypes/` | Content model: `fest`, `event`, `siteSettings` |
 | `src/sanity/structure.ts` | Studio left menu |
-| `src/sanity/actions/copyFest.tsx` | "Copy as new fest" button |
+| `src/sanity/actions/` | Fest buttons: "Copy as new fest", "Make this the live fest", "Preview on website" |
 | `src/sanity/lib/queries.ts` | GROQ queries |
 | `src/lib/fest.ts`, `src/lib/format.ts` | Data fetching, types and helpers |
 | `src/app/page.tsx`, `src/app/events/[slug]` | Live fest |
