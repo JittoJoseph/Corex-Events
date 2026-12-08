@@ -3,7 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 
-export default function Navbar() {
+type NavbarProps = {
+  /** "/" for the live fest, "/fest/<slug>" when previewing another fest. */
+  homeHref?: string;
+  showMusicNight?: boolean;
+};
+
+export default function Navbar({ homeHref = "/", showMusicNight = true }: NavbarProps) {
+  const anchor = (id: string) => (homeHref === "/" ? `/#${id}` : `${homeHref}#${id}`);
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -11,7 +18,7 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-20">
           <Link
-            href="/"
+            href={homeHref}
             className="flex-shrink-0 hover:opacity-80 transition-opacity"
           >
             <img
@@ -25,19 +32,21 @@ export default function Navbar() {
           <div className="hidden md:block">
             <div className="ml-10 flex items-baseline space-x-8">
               <Link
-                href="/"
+                href={homeHref}
                 className="hover:text-white px-3 py-2 rounded-md text-sm font-medium tracking-wide transition-colors text-gray-400"
               >
                 HOME
               </Link>
+              {showMusicNight && (
               <Link
-                href="/#music-night"
+                href={anchor("music-night")}
                 className="hover:text-white px-3 py-2 rounded-md text-sm font-medium tracking-wide transition-colors text-gray-400"
               >
                 MUSIC NIGHT
               </Link>
+              )}
               <Link
-                href="/#events"
+                href={anchor("events")}
                 className="bg-white text-black hover:bg-gray-200 px-6 py-2 rounded-full text-sm font-medium transition-all hover:scale-105"
               >
                 EVENTS
@@ -82,21 +91,23 @@ export default function Navbar() {
           <div className="md:hidden">
             <div className="px-2 pt-2 pb-3 space-y-1 bg-black/95 backdrop-blur-md border-t border-white/10">
               <Link
-                href="/"
+                href={homeHref}
                 className="block px-3 py-2 rounded-md text-base font-medium text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
                 onClick={() => setIsOpen(false)}
               >
                 HOME
               </Link>
+              {showMusicNight && (
               <Link
-                href="/#music-night"
+                href={anchor("music-night")}
                 className="block px-3 py-2 rounded-md text-base font-medium text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
                 onClick={() => setIsOpen(false)}
               >
                 MUSIC NIGHT
               </Link>
+              )}
               <Link
-                href="/#events"
+                href={anchor("events")}
                 className="block px-3 py-2 rounded-md text-base font-medium bg-white text-black hover:bg-gray-200 transition-colors"
                 onClick={() => setIsOpen(false)}
               >

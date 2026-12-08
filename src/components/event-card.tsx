@@ -1,14 +1,16 @@
-"use client";
-
-import { Event } from "@/lib/events";
 import Link from "next/link";
 import Image from "next/image";
+import { displayFee, eventHref, type FestEvent } from "@/lib/format";
+import { imageUrl } from "@/sanity/lib/image";
 
 interface EventCardProps {
-  event: Event;
+  event: FestEvent;
+  basePath: string;
 }
 
-export default function EventCard({ event }: EventCardProps) {
+export default function EventCard({ event, basePath }: EventCardProps) {
+  const thumbSrc = imageUrl(event.image, 200, 1);
+  const coverSrc = imageUrl(event.image, 800, 3 / 2);
   const formatDate = (dateString: string): string => {
     const date = new Date(`${dateString}T00:00:00`);
     if (Number.isNaN(date.getTime())) return dateString;
@@ -30,11 +32,10 @@ export default function EventCard({ event }: EventCardProps) {
   const buttonText =
     event.requiresRegistration !== false ? "Register" : "Experience";
 
-  const displayPrice =
-    event.type === "TEAM" ? `${event.pricing}/Team` : event.pricing;
+  const displayPrice = displayFee(event);
   return (
     <Link
-      href={`/events/${event.id}`}
+      href={eventHref(basePath, event.slug)}
       className="group relative overflow-hidden rounded-xl bg-white/[0.02] border border-white/[0.05] hover:bg-white/[0.04] hover:border-white/[0.1] transition-all duration-300 hover:shadow-lg hover:shadow-white/[0.05] md:hover:-translate-y-1 block focus:outline-none focus:ring-2 focus:ring-white/20"
     >
       {/* Colored accent bar */}
@@ -43,12 +44,15 @@ export default function EventCard({ event }: EventCardProps) {
       <div className="block md:hidden">
         <div className="flex">
           <div className="relative w-24 h-24 flex-shrink-0 overflow-hidden rounded-l-xl">
+            {thumbSrc && (
             <Image
-              src={event.image}
+              src={thumbSrc}
               fill
+              sizes="96px"
               className="object-cover transition-transform duration-500 group-hover:scale-105"
               alt={event.name}
             />
+            )}
             <div className="absolute inset-0 bg-gradient-to-r from-transparent to-black/20" />
           </div>
           <div className="flex-1 p-4 flex flex-col">
@@ -62,10 +66,10 @@ export default function EventCard({ event }: EventCardProps) {
             </div>
             <div className="flex items-center gap-3 text-xs text-white/60 mb-2">
               <span>{formattedDates}</span>
-              {event.type && (
+              {event.participation && (
                 <>
                   <span>•</span>
-                  <span>{event.type}</span>
+                  <span>{event.participation}</span>
                 </>
               )}
               {event.requiresRegistration === false && event.duration && (
@@ -106,12 +110,15 @@ export default function EventCard({ event }: EventCardProps) {
       {/* Desktop Layout: Vertical */}
       <div className="hidden md:block">
         <div className="relative aspect-[3/2] overflow-hidden rounded-t-xl">
+          {coverSrc && (
           <Image
-            src={event.image}
+            src={coverSrc}
             fill
+            sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, 50vw"
             className="object-cover transition-transform duration-500 group-hover:scale-105"
             alt={event.name}
           />
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
           <div className="absolute top-4 right-4">
             <span className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-white/90 bg-black/50 backdrop-blur-sm rounded-full border border-white/20">
@@ -130,10 +137,10 @@ export default function EventCard({ event }: EventCardProps) {
               <div className="w-1 h-1 bg-white/40 rounded-full"></div>
               <span>{formattedDates}</span>
             </div>
-            {event.type && (
+            {event.participation && (
               <div className="flex items-center gap-2">
                 <div className="w-1 h-1 bg-white/40 rounded-full"></div>
-                <span>{event.type}</span>
+                <span>{event.participation}</span>
               </div>
             )}
             {event.requiresRegistration === false && event.duration && (

@@ -2,8 +2,15 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import type { Fest } from "@/lib/format";
 
-export default function Hero() {
+type HeroProps = {
+  fest: Pick<Fest, "title" | "collegeName" | "dateLabel" | "countdownTo" | "heroTagline">;
+  showMusicNight: boolean;
+};
+
+export default function Hero({ fest, showMusicNight }: HeroProps) {
+  const [countdownOver, setCountdownOver] = useState(!fest.countdownTo);
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
     hours: 0,
@@ -12,13 +19,14 @@ export default function Hero() {
   });
 
   useEffect(() => {
-    const targetDate = new Date("Jan 8, 2026 10:00:00").getTime();
+    if (!fest.countdownTo) return;
+    const targetDate = new Date(fest.countdownTo).getTime();
 
-    const interval = setInterval(() => {
-      const now = new Date().getTime();
-      const distance = targetDate - now;
+    const tick = () => {
+      const distance = targetDate - Date.now();
 
       if (distance < 0) {
+        setCountdownOver(true);
         clearInterval(interval);
         return;
       }
@@ -31,10 +39,16 @@ export default function Hero() {
       const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
       setTimeLeft({ days, hours, minutes, seconds });
-    }, 1000);
+    };
 
+    const interval = setInterval(tick, 1000);
+    tick();
     return () => clearInterval(interval);
-  }, []);
+  }, [fest.countdownTo]);
+
+  // Split "COREX 2026" so the year can keep its own span.
+  const titleWords = fest.title.trim().split(/\s+/);
+  const titleLast = titleWords.length > 1 ? titleWords.pop() : undefined;
 
   return (
     <section
@@ -71,29 +85,35 @@ export default function Hero() {
         {/* College Name */}
         <div className="mb-6">
           <span className="text-gray-400 font-medium tracking-wide text-sm uppercase">
-            BVM Holy Cross College
+            {fest.collegeName}
           </span>
         </div>
 
         {/* Event Dates */}
-        <div className="mb-8">
-          <span className="text-white font-medium px-6 py-2 border border-white/20 rounded-full text-lg tracking-wide">
-            JANUARY 7 & 8
-          </span>
-        </div>
+        {fest.dateLabel && (
+          <div className="mb-8">
+            <span className="text-white font-medium px-6 py-2 border border-white/20 rounded-full text-lg tracking-wide">
+              {fest.dateLabel}
+            </span>
+          </div>
+        )}
 
         <h1
           className="text-7xl md:text-9xl font-black text-white mb-6 tracking-tight leading-none"
           style={{ fontFamily: "Orbitron, sans-serif" }}
         >
-          COREX <span className="text-white">2026</span>
+          {titleWords.join(" ")}
+          {titleLast && <> <span className="text-white">{titleLast}</span></>}
         </h1>
 
-        <p className="text-xl md:text-2xl text-gray-400 font-light tracking-wide mb-12 uppercase">
-          That&apos;s a Wrap for COREX 2026 - Thank You All!
-        </p>
+        {fest.heroTagline && (
+          <p className="text-xl md:text-2xl text-gray-400 font-light tracking-wide mb-12 uppercase">
+            {fest.heroTagline}
+          </p>
+        )}
 
-        {/* Countdown Timer */}
+        {/* Countdown Timer (hidden once the target time has passed) */}
+        {!countdownOver && (
         <div className="flex flex-wrap justify-center gap-4 md:gap-6 mb-16">
           <div className="text-center bg-white/[0.02] backdrop-blur-sm border border-white/[0.05] p-6 rounded-lg w-24 md:w-28 hover:bg-white/[0.05] transition-colors">
             <span
@@ -140,6 +160,7 @@ export default function Hero() {
             </span>
           </div>
         </div>
+        )}
 
         <div className="flex flex-col md:flex-row gap-6 justify-center">
           <Link
@@ -148,12 +169,14 @@ export default function Hero() {
           >
             Explore Events
           </Link>
-          <Link
-            href="#music-night"
-            className="border border-gray-600 text-gray-400 px-10 py-4 rounded-full font-medium font-tech hover:border-white hover:text-white transition-all duration-300 uppercase tracking-wide"
-          >
-            Music Night
-          </Link>
+          {showMusicNight && (
+            <Link
+              href="#music-night"
+              className="border border-gray-600 text-gray-400 px-10 py-4 rounded-full font-medium font-tech hover:border-white hover:text-white transition-all duration-300 uppercase tracking-wide"
+            >
+              Music Night
+            </Link>
+          )}
         </div>
       </div>
     </section>

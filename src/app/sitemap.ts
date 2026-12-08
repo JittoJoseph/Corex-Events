@@ -1,33 +1,17 @@
-import { MetadataRoute } from "next";
-import { EVENTS } from "@/lib/events";
+import type { MetadataRoute } from "next";
+import { getEvents, getLiveFest, SITE_URL } from "@/lib/fest";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://www.bvmtechfest.com";
-
-  const sitemap: MetadataRoute.Sitemap = [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/organizers/event-summary`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const entries: MetadataRoute.Sitemap = [
+    { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
+    { url: `${SITE_URL}/organizers/event-summary`, changeFrequency: "monthly", priority: 0.8 },
   ];
 
-  // Add event pages
-  EVENTS.forEach((event) => {
-    sitemap.push({
-      url: `${baseUrl}/events/${event.id}`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    });
-  });
-
-  return sitemap;
+  const fest = await getLiveFest();
+  if (fest) {
+    for (const event of await getEvents(fest._id)) {
+      entries.push({ url: `${SITE_URL}/events/${event.slug}`, changeFrequency: "weekly", priority: 0.9 });
+    }
+  }
+  return entries;
 }

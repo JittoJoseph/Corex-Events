@@ -7,3 +7,5 @@ Sitemap: https://www.bvmtechfest.com/sitemap.xml
 # Block crawling of API routes and admin pages
 Disallow: /api/
 Disallow: /admin/
+Disallow: /studio/
+Disallow: /fest/
