@@ -1,7 +1,14 @@
-import { EVENTS } from "@/lib/events";
+import type { FestEvent } from "@/lib/format";
 import EventCard from "./event-card";
 
-export default function EventsGrid() {
+type EventsGridProps = {
+  events: FestEvent[];
+  heading?: string;
+  intro?: string;
+  basePath: string;
+};
+
+export default function EventsGrid({ events, heading, intro, basePath }: EventsGridProps) {
   return (
     <section
       id="events"
@@ -18,19 +25,24 @@ export default function EventsGrid() {
             className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6"
             style={{ fontFamily: "Audiowide, sans-serif" }}
           >
-            COMPETITION ARENA
+            {heading || "EVENTS"}
           </h2>
-          <p className="text-white/60 max-w-2xl mx-auto text-base md:text-lg px-4">
-            Compete in thrilling challenges, showcase your skills, or explore
-            cutting-edge experiences. Join us for an unforgettable tech fest!
-          </p>
+          {intro && (
+            <p className="text-white/60 max-w-2xl mx-auto text-base md:text-lg px-4">
+              {intro}
+            </p>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6 lg:gap-8">
-          {EVENTS.map((event) => (
-            <EventCard key={event.id} event={event} />
-          ))}
-        </div>
+        {events.length === 0 ? (
+          <p className="text-center text-white/50">Events will be announced soon.</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6 lg:gap-8">
+            {events.map((event) => (
+              <EventCard key={event._id} event={event} basePath={basePath} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

@@ -1,11 +1,13 @@
-import { EVENTS } from "@/lib/events";
-import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
+import type { Metadata } from "next";
+import { PortableText, type PortableTextComponents } from "next-sanity";
 import FAQAccordion from "@/components/faq-accordion";
 import EventInfoCard from "@/components/event-info-card";
+import { eventHref, SITE_URL, type Fest, type FestEvent } from "@/lib/format";
+import { imageUrl } from "@/sanity/lib/image";
 
 function DetailSection({
   title,
@@ -24,64 +26,51 @@ function DetailSection({
   );
 }
 
-interface PageProps {
-  params: Promise<{
-    id: string;
-  }>;
-}
+const portableTextComponents: PortableTextComponents = {
+  block: {
+    normal: ({ children }) => <p className="mt-4 first:mt-0">{children}</p>,
+  },
+  list: {
+    bullet: ({ children }) => <ul className="list-disc list-inside mt-2 space-y-1">{children}</ul>,
+    number: ({ children }) => <ol className="list-decimal list-inside mt-2 space-y-1">{children}</ol>,
+  },
+  marks: {
+    strong: ({ children }) => <strong className="font-semibold text-white/90">{children}</strong>,
+  },
+};
 
-export async function generateStaticParams() {
-  return EVENTS.map((event) => ({
-    id: event.id,
-  }));
-}
-
-export async function generateMetadata({ params }: PageProps) {
-  const { id } = await params;
-  const event = EVENTS.find((e) => e.id === id);
-
+export function eventMetadata(fest: Fest, event: FestEvent | null, basePath: string): Metadata {
   if (!event) {
     return {
-      title: "Event Not Found | COREX 2026",
+      title: `Event Not Found | ${fest.title}`,
       description: "The requested event could not be found.",
     };
   }
-
+  const title = `${event.name} | ${fest.title}`;
+  const image = imageUrl(event.image, 1200, 1200 / 630);
   return {
-    title: `${event.name} | COREX 2026`,
+    title,
     description: event.shortDescription,
-    alternates: {
-      canonical: `/events/${event.id}`,
-    },
+    alternates: { canonical: eventHref(basePath, event.slug) },
     openGraph: {
-      title: `${event.name} | COREX 2026`,
+      title,
       description: event.shortDescription,
       type: "website",
-      images: [
-        {
-          url: `https://www.bvmtechfest.com${event.image}`,
-          width: 1200,
-          height: 630,
-          alt: event.name,
-        },
-      ],
+      images: image ? [{ url: image, width: 1200, height: 630, alt: event.name }] : undefined,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${event.name} | COREX 2026`,
+      title,
       description: event.shortDescription,
-      images: [`https://www.bvmtechfest.com${event.image}`],
+      images: image ? [image] : undefined,
     },
   };
 }
 
-export default async function EventPage({ params }: PageProps) {
-  const { id } = await params;
-  const event = EVENTS.find((e) => e.id === id);
+type EventDetailProps = { fest: Fest; event: FestEvent; basePath: string };
 
-  if (!event) {
-    notFound();
-  }
+export default function EventDetail({ fest, event, basePath }: EventDetailProps) {
+  const cover = imageUrl(event.image, 1200, 16 / 10);
 
   // Generate structured data for the event
   const eventStructuredData = {
@@ -89,7 +78,7 @@ export default async function EventPage({ params }: PageProps) {
     "@type": "Event",
     name: event.name,
     description: event.shortDescription,
-    image: `https://www.bvmtechfest.com${event.image}`,
+    image: imageUrl(event.image, 1200) ?? undefined,
     startDate: event.dates[0], // Assuming first date
     endDate: event.dates[event.dates.length - 1], // Assuming last date
     location: {
@@ -97,21 +86,21 @@ export default async function EventPage({ params }: PageProps) {
       name: event.venue,
       address: {
         "@type": "PostalAddress",
-        addressLocality: "BVM Holy Cross College",
+        addressLocality: fest.collegeName || "BVM Holy Cross College",
         addressRegion: "Kerala",
         addressCountry: "IN",
       },
     },
     organizer: {
       "@type": "Organization",
-      name: "BVM Holy Cross College",
-      url: "https://www.bvmtechfest.com",
+      name: fest.collegeName || "BVM Holy Cross College",
+      url: SITE_URL,
     },
     offers: {
       "@type": "Offer",
-      price: event.pricing.replace("₹", ""),
+      price: String(event.fee),
       priceCurrency: "INR",
-      url: event.makemypassUrl,
+      url: event.makemypassUrl || `${SITE_URL}${eventHref(basePath, event.slug)}`,
     },
   };
 
@@ -128,17 +117,17 @@ export default async function EventPage({ params }: PageProps) {
           <div className="mx-auto max-w-5xl">
             <div className="flex items-center justify-between mb-8">
               <Link
-                href="/#events"
+                href={`${basePath || "/"}#events`}
                 className="inline-flex items-center text-white/60 hover:text-white transition-colors group"
               >
                 <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
                 Back to Events
               </Link>
               <Link
-                href="/"
+                href={basePath || "/"}
                 className="flex items-center font-tech text-lg font-bold tracking-wide text-white hover:text-white/80 transition-opacity"
               >
-                COREX26
+                {fest.shortName || fest.title}
               </Link>
             </div>
 
@@ -149,9 +138,9 @@ export default async function EventPage({ params }: PageProps) {
                   <span className="px-3 py-1 text-xs font-medium uppercase tracking-wider text-white/90 bg-white/10 rounded-full border border-white/10">
                     {event.category}
                   </span>
-                  {event?.type && (
+                  {event.participation && (
                     <span className="px-3 py-1 text-xs font-medium uppercase tracking-wider text-white/60 border border-white/10 rounded-full">
-                      {event?.type}
+                      {event.participation}
                     </span>
                   )}
                 </div>
@@ -166,13 +155,14 @@ export default async function EventPage({ params }: PageProps) {
                 {/* Mobile media */}
                 <div className="mt-8 lg:hidden">
                   <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-white/10 bg-white/[0.02]">
-                    <Image
-                      src={event.image}
+                    {cover && <Image
+                      src={cover}
+                      sizes="(min-width: 1024px) 360px, 100vw"
                       alt={event.name}
                       fill
                       className="object-cover"
                       priority
-                    />
+                    />}
                   </div>
                 </div>
 
@@ -186,68 +176,11 @@ export default async function EventPage({ params }: PageProps) {
                 </p>
 
                 <div className="mt-10 space-y-6">
+                  {event.description && event.description.length > 0 && (
                   <DetailSection title="Description">
-                    {event.longDescription.split("\n\n").map((block, i) => {
-                      const lines = block
-                        .split("\n")
-                        .map((l) => l.trim())
-                        .filter(Boolean);
-
-                      // Case: a heading followed by bullet lines (e.g. "Rules:" then bullets)
-                      if (
-                        lines.length > 1 &&
-                        lines[0].endsWith(":") &&
-                        lines
-                          .slice(1)
-                          .every((l) => l.startsWith("•") || l.startsWith("- "))
-                      ) {
-                        const heading = lines[0].replace(/:$/, "");
-                        const items = lines
-                          .slice(1)
-                          .map((l) => l.replace(/^•\s?|^-\s?/, ""));
-                        return (
-                          <div key={i} className={i > 0 ? "mt-4" : ""}>
-                            <p className="font-semibold">{heading}</p>
-                            <ul className="list-disc list-inside mt-2 space-y-1">
-                              {items.map((it, idx) => (
-                                <li key={idx}>{it}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        );
-                      }
-
-                      // Case: a block that's purely a list
-                      if (
-                        lines.length > 0 &&
-                        lines.every(
-                          (l) => l.startsWith("•") || l.startsWith("- "),
-                        )
-                      ) {
-                        return (
-                          <ul
-                            key={i}
-                            className={
-                              i > 0
-                                ? "mt-4 list-disc list-inside space-y-1"
-                                : "list-disc list-inside space-y-1"
-                            }
-                          >
-                            {lines.map((l, idx) => (
-                              <li key={idx}>{l.replace(/^•\s?|^-\s?/, "")}</li>
-                            ))}
-                          </ul>
-                        );
-                      }
-
-                      // Default: render as paragraph
-                      return (
-                        <p key={i} className={i > 0 ? "mt-4" : ""}>
-                          {block}
-                        </p>
-                      );
-                    })}
+                    <PortableText value={event.description} components={portableTextComponents} />
                   </DetailSection>
+                  )}
 
                   {event.coordinators && event.coordinators.length > 0 && (
                     <DetailSection title="Event Coordinators">
@@ -256,7 +189,7 @@ export default async function EventPage({ params }: PageProps) {
                           <div key={i} className="flex justify-between">
                             <span>{coord.name}</span>
                             <a
-                              href={`tel:${coord.phone}`}
+                              href={`tel:${coord.phone.replace(/\s+/g, "")}`}
                               className="text-white/80 hover:text-white"
                             >
                               {coord.phone}
@@ -273,13 +206,14 @@ export default async function EventPage({ params }: PageProps) {
               <aside className="lg:pt-2">
                 <div className="lg:sticky lg:top-24 space-y-6">
                   <div className="hidden lg:block relative aspect-[16/10] rounded-2xl overflow-hidden border border-white/10 bg-white/[0.02]">
-                    <Image
-                      src={event.image}
+                    {cover && <Image
+                      src={cover}
+                      sizes="(min-width: 1024px) 360px, 100vw"
                       alt={event.name}
                       fill
                       className="object-cover"
                       priority
-                    />
+                    />}
                   </div>
 
                   <div className="hidden lg:block">
@@ -290,7 +224,7 @@ export default async function EventPage({ params }: PageProps) {
             </div>
 
             <div className="mt-16 max-w-3xl mx-auto">
-              <FAQAccordion />
+              <FAQAccordion faqs={fest.faqs ?? []} />
             </div>
           </div>
         </main>

@@ -1,11 +1,16 @@
-export default function GrandFinale() {
+import type { Fest } from "@/lib/format";
+import { imageUrl } from "@/sanity/lib/image";
+
+export default function GrandFinale({ musicNight }: { musicNight: NonNullable<Fest["musicNight"]> }) {
+  const background = imageUrl(musicNight.backgroundImage, 2000);
+  const highlights = musicNight.highlights ?? [];
+
   return (
     <section
       id="music-night"
       className="relative py-16 md:py-32 bg-black overflow-hidden"
       style={{
-        backgroundImage:
-          "url(https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80)",
+        backgroundImage: background ? `url(${background})` : undefined,
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}
@@ -22,11 +27,13 @@ export default function GrandFinale() {
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center mb-8 md:mb-12 mt-12 md:mt-24">
-          <div className="mb-6">
-            <span className="text-white font-medium px-6 py-2 border border-white/20 rounded-full text-lg tracking-wide">
-              GRAND FINALE • DAY 2 EVENING
-            </span>
-          </div>
+          {musicNight.badge && (
+            <div className="mb-6">
+              <span className="text-white font-medium px-6 py-2 border border-white/20 rounded-full text-lg tracking-wide">
+                {musicNight.badge}
+              </span>
+            </div>
+          )}
 
           <h2
             className="text-8xl md:text-9xl lg:text-10xl font-black text-white mb-6 md:mb-8 leading-none tracking-wider"
@@ -34,23 +41,27 @@ export default function GrandFinale() {
               fontFamily: "var(--font-bebas-neue)",
             }}
           >
-            MUSIC NIGHT
+            {musicNight.title || "MUSIC NIGHT"}
+            {musicNight.subtitle && (
             <span
               className="block text-3xl md:text-5xl lg:text-6xl font-light text-gray-400 mt-6 tracking-wide uppercase"
               style={{
                 fontFamily: "var(--font-montserrat)",
               }}
             >
-              FEATURING CHARMINAR
+              {musicNight.subtitle}
             </span>
+            )}
           </h2>
 
-          <p className="text-xl md:text-2xl text-gray-400 font-light tracking-wide mb-8 uppercase">
-            Experience the ultimate fusion of beats, bubbles, and live energy
-            under the stars.
-          </p>
+          {musicNight.description && (
+            <p className="text-xl md:text-2xl text-gray-400 font-light tracking-wide mb-8 uppercase">
+              {musicNight.description}
+            </p>
+          )}
 
           <div className="flex flex-col sm:flex-row justify-center items-center gap-6 mb-12">
+            {musicNight.time && (
             <div className="flex items-center gap-3 text-white/70">
               <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
                 <path
@@ -59,9 +70,13 @@ export default function GrandFinale() {
                   clipRule="evenodd"
                 />
               </svg>
-              <span className="text-base font-medium">5:00 PM Onwards</span>
+              <span className="text-base font-medium">{musicNight.time}</span>
             </div>
-            <div className="hidden sm:block w-px h-6 bg-white/30"></div>
+            )}
+            {musicNight.time && musicNight.venue && (
+              <div className="hidden sm:block w-px h-6 bg-white/30"></div>
+            )}
+            {musicNight.venue && (
             <div className="flex items-center gap-3 text-white/70">
               <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
                 <path
@@ -70,16 +85,18 @@ export default function GrandFinale() {
                   clipRule="evenodd"
                 />
               </svg>
-              <span className="text-base font-medium">Outdoor Stage</span>
+              <span className="text-base font-medium">{musicNight.venue}</span>
             </div>
+            )}
           </div>
 
           <div className="flex flex-wrap justify-center items-center gap-3 text-white/85 font-semibold tracking-wide">
-            <span className="text-base md:text-lg text-white">DJ Beats</span>
-            <span className="text-gray-400">•</span>
-            <span className="text-base md:text-lg text-white">Foam Party</span>
-            <span className="text-gray-400">•</span>
-            <span className="text-base md:text-lg text-white">Music Show</span>
+            {highlights.map((item, index) => (
+              <span key={index} className="contents">
+                {index > 0 && <span className="text-gray-400">•</span>}
+                <span className="text-base md:text-lg text-white">{item}</span>
+              </span>
+            ))}
           </div>
 
           <div className="mt-12"></div>

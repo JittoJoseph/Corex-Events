@@ -1,11 +1,8 @@
 import Link from "next/link";
+import type { Fest } from "@/lib/format";
 
-export default function Footer() {
-  const coordinators = [
-    { name: "Devnarayan V", phone: "+91 94000 39066" },
-    { name: "Vishnu AnilKumar", phone: "+91 82818 70842" },
-    { name: "Ali Hussain", phone: "+91 85905 72041" },
-  ];
+export default function Footer({ fest }: { fest: Pick<Fest, "contacts" | "instagramUrl" | "footerText"> }) {
+  const coordinators = fest.contacts ?? [];
 
   return (
     <section
@@ -20,6 +17,7 @@ export default function Footer() {
           <p className="text-gray-400 text-sm">Student Coordinators</p>
         </div>
 
+        {coordinators.length > 0 && (
         <div className="max-w-md mx-auto mb-4">
           <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
             <h3 className="text-xs font-semibold tracking-[0.2em] uppercase text-white/60 mb-3">
@@ -30,7 +28,7 @@ export default function Footer() {
                 <div key={i} className="flex justify-between items-center">
                   <span className="text-white/75">{coord.name}</span>
                   <a
-                    href={`tel:${coord.phone}`}
+                    href={`tel:${coord.phone.replace(/\s+/g, "")}`}
                     className="text-white/80 hover:text-white transition-colors"
                   >
                     {coord.phone}
@@ -40,10 +38,12 @@ export default function Footer() {
             </div>
           </div>
         </div>
+        )}
 
+        {fest.instagramUrl && (
         <div className="flex justify-center space-x-6 mb-2">
           <Link
-            href="https://www.instagram.com/https.corex"
+            href={fest.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="text-gray-400 hover:text-white transition-colors"
@@ -59,10 +59,11 @@ export default function Footer() {
             </svg>
           </Link>
         </div>
+        )}
 
         <div className="text-center">
           <p className="text-gray-500 text-xs">
-            © 2026 COREX - BEACON Association |{" "}
+            {fest.footerText ? <>{fest.footerText} |{" "}</> : null}
             <Link
               href="https://bvmcollege.com/"
               target="_blank"

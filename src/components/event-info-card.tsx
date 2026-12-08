@@ -3,11 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Trophy } from "lucide-react";
-import type { Event } from "@/lib/events";
-import { getPrizePool } from "@/lib/events";
+import { displayFee, formatRupees, hasPrizes, prizeTotal, type FestEvent } from "@/lib/format";
 
 interface EventInfoCardProps {
-  event: Event;
+  event: FestEvent;
   variant: "mobile" | "desktop";
 }
 
@@ -41,11 +40,8 @@ function EventInfoCard({ event, variant }: EventInfoCardProps) {
     { label: "Date", value: formattedDates },
     ...(formattedTime ? [{ label: "Time", value: formattedTime }] : []),
     ...(event.duration ? [{ label: "Duration", value: event.duration }] : []),
-    ...(event.type ? [{ label: "Type", value: event.type }] : []),
-    {
-      label: "Reg Fees",
-      value: event.type === "TEAM" ? `${event.pricing}/Team` : event.pricing,
-    },
+    ...(event.participation ? [{ label: "Type", value: event.participation }] : []),
+    { label: "Reg Fees", value: displayFee(event) },
   ];
 
   return (
@@ -68,7 +64,7 @@ function EventInfoCard({ event, variant }: EventInfoCardProps) {
           ))}
         </div>
 
-        {event.prizes && (
+        {event.prizes && hasPrizes(event) && (
           <div className="mt-6 pt-5 border-t border-white/10">
             <div className="space-y-3">
               <div className="flex items-center gap-3">
@@ -80,7 +76,7 @@ function EventInfoCard({ event, variant }: EventInfoCardProps) {
                     Prize Pool
                   </p>
                   <p className="mt-1 text-lg font-semibold text-white">
-                    {getPrizePool(event)}
+                    {formatRupees(prizeTotal(event))}
                   </p>
                 </div>
               </div>
@@ -94,7 +90,7 @@ function EventInfoCard({ event, variant }: EventInfoCardProps) {
                         1st
                       </div>
                       <div className="text-sm font-semibold text-white">
-                        {event.prizes.first}
+                        {formatRupees(event.prizes.first)}
                       </div>
                     </div>
                   )}
@@ -104,7 +100,7 @@ function EventInfoCard({ event, variant }: EventInfoCardProps) {
                         2nd
                       </div>
                       <div className="text-sm font-semibold text-white">
-                        {event.prizes.second}
+                        {formatRupees(event.prizes.second)}
                       </div>
                     </div>
                   )}
@@ -114,7 +110,7 @@ function EventInfoCard({ event, variant }: EventInfoCardProps) {
                         3rd
                       </div>
                       <div className="text-sm font-semibold text-white">
-                        {event.prizes.third}
+                        {formatRupees(event.prizes.third)}
                       </div>
                     </div>
                   )}
@@ -126,7 +122,7 @@ function EventInfoCard({ event, variant }: EventInfoCardProps) {
 
         <div className="mt-6 pt-5 border-t border-white/10">
           {event.requiresRegistration !== false ? (
-            event.type === "TEAM" ? (
+            event.participation === "TEAM" ? (
               <button
                 onClick={() => setShowTeamModal(true)}
                 className="block w-full py-3.5 bg-white cursor-pointer text-black font-semibold text-center rounded-xl hover:bg-white/90 transition-colors"
@@ -142,8 +138,9 @@ function EventInfoCard({ event, variant }: EventInfoCardProps) {
               </button>
             ) : (
               <Link
-                href={event.makemypassUrl}
+                href={event.makemypassUrl ?? "#"}
                 target="_blank"
+                rel="noopener noreferrer"
                 className="block w-full py-3.5 bg-white text-black font-semibold text-center rounded-xl hover:bg-white/90 transition-colors cursor-pointer"
               >
                 Register
@@ -185,7 +182,7 @@ function EventInfoCard({ event, variant }: EventInfoCardProps) {
               <button
                 onClick={() => {
                   setShowBvmModal(false);
-                  window.open(event.makemypassUrl, "_blank");
+                  window.open(event.makemypassUrl, "_blank", "noopener,noreferrer");
                 }}
                 className="flex-1 lg:flex-[1.5] py-2 bg-white text-black rounded-xl hover:bg-white/90 transition-colors cursor-pointer"
               >
@@ -217,7 +214,7 @@ function EventInfoCard({ event, variant }: EventInfoCardProps) {
               <button
                 onClick={() => {
                   setShowTeamModal(false);
-                  window.open(event.makemypassUrl, "_blank");
+                  window.open(event.makemypassUrl, "_blank", "noopener,noreferrer");
                 }}
                 className="flex-1 lg:flex-[1.5] py-2 bg-white text-black rounded-xl hover:bg-white/90 transition-colors cursor-pointer"
               >
