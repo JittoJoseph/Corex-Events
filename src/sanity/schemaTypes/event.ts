@@ -239,11 +239,16 @@ export const event = defineType({
   ],
   orderings: [orderRankOrdering],
   preview: {
-    select: { title: "name", category: "category", hidden: "hidden", fest: "fest.title", media: "image" },
-    prepare: ({ title, category, hidden, fest, media }) => ({
-      title: hidden ? `${title} (hidden)` : title,
-      subtitle: [category, fest].filter(Boolean).join(" · "),
-      media,
-    }),
+    select: { title: "name", category: "category", hidden: "hidden", dates: "dates", time: "startTime", fee: "fee", media: "image" },
+    prepare: ({ title, category, hidden, dates, time, fee, media }) => {
+      const day = (iso: string) =>
+        new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+      const when = Array.isArray(dates) && dates.length ? dates.map(day).join(" & ") : "No date";
+      return {
+        title: hidden ? `${title} (hidden)` : title,
+        subtitle: [category, [when, time].filter(Boolean).join(" "), fee ? `₹${fee}` : "Free"].filter(Boolean).join(" · "),
+        media,
+      };
+    },
   },
 });

@@ -10,6 +10,7 @@ import { apiVersion, dataset, projectId } from "./src/sanity/env";
 import { schemaTypes } from "./src/sanity/schemaTypes";
 import { SETTINGS_ID, structure } from "./src/sanity/structure";
 import { CopyFestAction } from "./src/sanity/actions/copyFest";
+import { MakeLiveAction, OpenOnWebsiteAction } from "./src/sanity/actions/festActions";
 
 const SINGLETON_ACTIONS = new Set(["publish", "discardChanges", "restore"]);
 
@@ -19,7 +20,12 @@ export default defineConfig({
   basePath: "/studio",
   projectId,
   dataset,
-  plugins: [structureTool({ structure }), visionTool({ defaultApiVersion: apiVersion })],
+  plugins: [structureTool({ structure, title: "Content" }), visionTool({ defaultApiVersion: apiVersion })],
+  // Keep the top bar simple for editors: only "Content". Admins also get Releases and the Vision query tool.
+  tools: (prev, { currentUser }) =>
+    currentUser?.roles.some((role) => role.name === "administrator")
+      ? prev
+      : prev.filter((tool) => tool.name === "structure"),
   schema: {
     types: schemaTypes,
     templates: (prev) => [
@@ -55,7 +61,11 @@ export default defineConfig({
       if (schemaType === "siteSettings" || documentId === SETTINGS_ID) {
         return prev.filter(({ action }) => action && SINGLETON_ACTIONS.has(action));
       }
-      if (schemaType === "fest") return [...prev, CopyFestAction];
+      if (schemaType === "fest") {
+        // "Copy as new fest" replaces the built-in Duplicate, which would copy the fest without its events.
+        const rest = prev.filter(({ action }) => action !== "duplicate");
+        return [...rest, MakeLiveAction, OpenOnWebsiteAction, CopyFestAction];
+      }
       return prev;
     },
   },

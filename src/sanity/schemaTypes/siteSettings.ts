@@ -3,7 +3,7 @@ import { CogIcon } from "@sanity/icons/Cog";
 
 export const siteSettings = defineType({
   name: "siteSettings",
-  title: "Website settings",
+  title: "Which fest is live",
   type: "document",
   icon: CogIcon,
   fields: [
@@ -11,7 +11,7 @@ export const siteSettings = defineType({
       name: "liveFest",
       title: "Fest shown on the website",
       description:
-        "Pick which fest the public sees at the main website. Change this when the new fest is ready, then click Publish. Other fests stay saved and untouched.",
+        "The fest the public sees at bvmtechfest.com. Pick another fest and click Publish to switch. Tip: you can also use “Make this the live fest” on any fest.",
       type: "reference",
       to: [{ type: "fest" }],
       options: { disableNew: true },
@@ -20,6 +20,6 @@ export const siteSettings = defineType({
   ],
   preview: {
     select: { title: "liveFest.title" },
-    prepare: ({ title }) => ({ title: "Website settings", subtitle: title ? `Live: ${title}` : "No fest selected" }),
+    prepare: ({ title }) => ({ title: "Which fest is live", subtitle: title ? `Live: ${title}` : "No fest selected" }),
   },
 });
